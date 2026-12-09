@@ -37,7 +37,11 @@ FALLBACK_RESPONSE = AdvisorResponse(
     confidence="low", grounded=False, sources=[], needs_clarification=False, clarifying_question=None,
     insufficient_information=True, conflict_detected=False)
 
-CHAIN = [f"groq:{m}" for m in GROQ_MODELS] + [f"gemini:{m}" for m in GEMINI_MODELS]
+CHAIN = []
+if GROQ_API_KEY:
+    CHAIN.extend(f"groq:{model}" for model in GROQ_MODELS)
+if GEMINI_API_KEY:
+    CHAIN.extend(f"gemini:{model}" for model in GEMINI_MODELS)
 if LLM_PIN:
     CHAIN = [LLM_PIN]
 
@@ -176,5 +180,7 @@ def call_structured(system: str, user: str) -> tuple[AdvisorResponse, str, Usage
 
 def warm_up():
     """Create the HTTP clients at startup so the first request doesn't pay connection setup."""
-    _groq()
-    _gemini()
+    if GROQ_API_KEY:
+        _groq()
+    if GEMINI_API_KEY:
+        _gemini()
